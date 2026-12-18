@@ -95,6 +95,17 @@ function fluffle(p, g, x, y, s) {
   else if (hat === "crown") for (let i = -3; i <= 3; i++) p.circle(x + i * r * 0.17, ty + Math.abs(i) * r * 0.05, r * 0.1, [[1, 0.5, 0.7], [1, 1, 1], [1, 0.85, 0.2]][(i + 3) % 3]);
   else if (hat === "bow") { p.poly([[x, ty], [x - r * 0.4, ty - r * 0.22], [x - r * 0.4, ty + r * 0.18]], hc); p.poly([[x, ty], [x + r * 0.4, ty - r * 0.22], [x + r * 0.4, ty + r * 0.18]], hc); p.circle(x, ty, r * 0.1, hc); }
 }
+// Meadow Buddies on the team: small round critters in their own colors.
+function townBuddies(p, g, w, gy, s) {
+  const T = g.town; if (!T) return;
+  T.team.forEach((id, i) => {
+    const b = T.buddies.find(x => x.id === id); if (!b) return;
+    const info = BUDDIES.find(x => x[0] === b.sp), x = w * 0.62 + i * 46 * s, y = gy - 4 * s, r = (b.evo ? 20 : 16) * s;
+    p.circle(x, y, r, info[6]); p.circle(x - r * 0.35, y - r * 0.2, r * 0.2, WHITE); p.circle(x + r * 0.35, y - r * 0.2, r * 0.2, WHITE);
+    p.circle(x - r * 0.35, y - r * 0.18, r * 0.1, INK); p.circle(x + r * 0.35, y - r * 0.18, r * 0.1, INK);
+    p.poly([[x - r * 0.7, y - r * 0.6], [x - r * 0.5, y - r * 1.3], [x - r * 0.2, y - r * 0.85]], info[6]); p.poly([[x + r * 0.7, y - r * 0.6], [x + r * 0.5, y - r * 1.3], [x + r * 0.2, y - r * 0.85]], info[6]);
+  });
+}
 function meterBar(p, x, y, w, label, v, ink) {
   p.text(label, x, y - 3, 12, ink, "left");
   p.rect(x, y, w, 9, [0.85, 0.88, 0.86]);
@@ -119,6 +130,7 @@ function fDraw(g, p, w, h, contrast) {
   else if (scr === "work" || scr === "shift") building(p, "school", w * 0.22, gy, s);
   else if (scr === "visit" || scr === "explore" || scr === "travel") { for (let i = 0; i < 3; i++) { const bx = w * (0.08 + i * 0.12); p.circle(bx, gy - 30 * s, 26 * s, [0.3, 0.6, 0.35]); } p.circle(w * 0.25, h * 0.22, 26 * s, [0.95, 0.4, 0.4]); p.line(w * 0.25 - 14 * s, h * 0.22 + 22 * s, w * 0.25 - 6 * s, h * 0.22 + 44 * s, INK, 1.5); p.line(w * 0.25 + 14 * s, h * 0.22 + 22 * s, w * 0.25 + 6 * s, h * 0.22 + 44 * s, INK, 1.5); p.rect(w * 0.25 - 9 * s, h * 0.22 + 44 * s, 18 * s, 12 * s, [0.6, 0.4, 0.2]); }
   else if (scr === "mini" && g.mini && g.mini.kind === "hide") for (const d of [-1, 0, 1]) { const bx = w * 0.45 + d * w * 0.2; p.circle(bx, gy - 6, 26 * s, [0.25, 0.6, 0.3]); p.circle(bx - 18 * s, gy, 20 * s, [0.3, 0.65, 0.32]); p.circle(bx + 18 * s, gy, 20 * s, [0.3, 0.65, 0.32]); }
+  else if (scr && scr.slice(0, 2) === "t_") { building(p, scr === "t_dun" || scr === "t_dun2" ? "school" : "shop", w * 0.22, gy, s); townBuddies(p, g, w, gy, s); }
   else house(p, g, w * 0.2, gy, s);
   const px = scr === "mini" && g.mini && g.mini.kind === "hide" ? w * 0.12 : w * 0.5;
   fluffle(p, g, px, gy - 4 * s, s * 1.15);
