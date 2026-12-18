@@ -160,6 +160,8 @@ var SOUNDS = {
   balloon: b => { noise(b, 0, 1.0, 0.25, 0, false, 2); tone(b, 0, 1.0, 120, 260, "tri", 0.12, 0, "pad"); arp(b, 0.6, [72, 76, 79, 84], 0.1, "sine", 0.18, 0.3); },
   petal: b => { for (let i = 0; i < 10; i++) tone(b, i * 0.06, 0.5, mtof(84 + [0, 4, 7, 11, 12, 16, 19, 23, 24, 28][i]), mtof(84 + [0, 4, 7, 11, 12, 16, 19, 23, 24, 28][i]), "sine", 0.12, -0.9 + i * 0.2, "pluck"); },
   flutter_high: b => { for (let i = 0; i < 12; i++) { noise(b, i * 0.06, 0.03, 0.2, 0, true, 80); tone(b, i * 0.06, 0.03, 2600, 3000, "sine", 0.12, 0, "pluck"); } },
+  tug: b => { noise(b, 0, 0.5, 0.45, -0.2, false, 5); noise(b, 0.05, 0.3, 0.25, 0.3, true, 12); tone(b, 0, 0.3, 400, 120, "sine", 0.3, 0, "pluck"); },
+  ripple: b => { for (let i = 0; i < 3; i++) tone(b, i * 0.18, 0.25, 700 - i * 80, 500 - i * 80, "sine", 0.09, 0, "pluck"); },
   flutter_low: b => { for (let i = 0; i < 8; i++) { noise(b, i * 0.09, 0.05, 0.25, 0, false, 40); tone(b, i * 0.09, 0.05, 300, 260, "sine", 0.2, 0, "pluck"); } }
 };
 // The 3 notes of the echo song: low, middle and high. Each tune of 3 notes is one sound.
@@ -174,7 +176,7 @@ for (let n = 1; n <= 6; n++) SOUNDS["count_" + n] = (k => b => { for (let i = 0;
 SOUNDS.note_c2 = b => tone(b, 0, 0.5, mtof(84), mtof(84), "tri", 0.4, 0, "pluck");
 SOUNDS.note_c = b => tone(b, 0, 0.5, mtof(72), mtof(72), "tri", 0.4, 0, "pluck");
 SOUNDS.note_g = b => tone(b, 0, 0.5, mtof(79), mtof(79), "tri", 0.4, 0, "pluck");
-var SOUND_LEN = { chirp: 0.3, trill: 0.5, giggle: 0.7, purr: 1.0, coo: 0.9, yawn: 1.0, hungry: 0.9, sneeze: 0.6, munch: 0.65, slurp: 0.5, brush: 0.7, snore: 1.4, babble3: 0.6, bell_school: 0.7, bell_church: 2.6, choir: 2.4, rooster: 1.0, growup: 2.1, lullaby_end: 1.8, buzz: 0.9, pianotune: 2.3, balloon: 1.1, petal: 1.2, flutter_high: 0.8, flutter_low: 0.8, count_1: 0.7, count_2: 1.2, count_3: 1.7, count_4: 2.2, count_5: 2.7, count_6: 3.2, mel_: 1.5,  register: 1.1, payday: 1.0, chime: 1.6, alarm: 0.8, coins: 0.6, door: 1.2, ding: 1.3, blend: 1.0, sizzle: 0.7, oven: 0.9, bubble: 0.8, steam: 0.8, spill: 0.7, drum_cymbal: 1.3, splash: 0.8, pop: 0.3, hoot: 0.95, fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
+var SOUND_LEN = { tug: 0.6, ripple: 0.7, chirp: 0.3, trill: 0.5, giggle: 0.7, purr: 1.0, coo: 0.9, yawn: 1.0, hungry: 0.9, sneeze: 0.6, munch: 0.65, slurp: 0.5, brush: 0.7, snore: 1.4, babble3: 0.6, bell_school: 0.7, bell_church: 2.6, choir: 2.4, rooster: 1.0, growup: 2.1, lullaby_end: 1.8, buzz: 0.9, pianotune: 2.3, balloon: 1.1, petal: 1.2, flutter_high: 0.8, flutter_low: 0.8, count_1: 0.7, count_2: 1.2, count_3: 1.7, count_4: 2.2, count_5: 2.7, count_6: 3.2, mel_: 1.5,  register: 1.1, payday: 1.0, chime: 1.6, alarm: 0.8, coins: 0.6, door: 1.2, ding: 1.3, blend: 1.0, sizzle: 0.7, oven: 0.9, bubble: 0.8, steam: 0.8, spill: 0.7, drum_cymbal: 1.3, splash: 0.8, pop: 0.3, hoot: 0.95, fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
 var SOUND_NAMES = Object.keys(SOUNDS);
 function makeSound(name) {
   const b = sbuf(SOUND_LEN[name] || (name.slice(0, 4) === "mel_" ? 1.5 : 0.6));
@@ -218,6 +220,9 @@ var MUSIC = {
   shop: { bpm: 122, key: 10, chords: "C Am F G C Am Dm G", lead: "pulse", seed: 1283, drums: "k-h-s-h-k-h-s-h-", pad: "sine", walk: true },
   story: { bpm: 100, key: 5, chords: "C Am F G C F G C", lead: "sine", seed: 1291, drums: "", pad: "tri", soft: true },
   night: { bpm: 80, key: 0, chords: "C Am F G C F G C", lead: "sine", seed: 1301, drums: "", pad: "tri", soft: true },
+  town: { bpm: 126, key: 2, chords: "C F G Am F G C C", lead: "pulse", seed: 1319, drums: "k-hsk-hsk-hsk-hs", pad: "organ", bounce: true },
+  dungeon: { bpm: 112, key: 9, minor: true, chords: "Am F G Am Am F E Am", lead: "square", seed: 1327, drums: "k-h-s-hkk-h-s-h-", pad: "tri", walk: true },
+  battle: { bpm: 144, key: 4, chords: "Am F C G Am F G E", lead: "saw", seed: 1361, drums: "k-hsk-hsk-hsk-hs", pad: "organ", bounce: true },
   celebrate: { bpm: 140, key: 7, chords: "C F G C F G C C", lead: "saw", seed: 161, drums: "k-hsk-hsk-hsk-hs", pad: "organ", bounce: true }
 };
 var MUSIC_NAMES = Object.keys(MUSIC);

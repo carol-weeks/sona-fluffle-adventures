@@ -19,7 +19,7 @@ const WWW = GLib.getenv("SONA_FLUFFLE_WWW") || GLib.build_filenamev([HERE, "..",
 const SILENT = !!GLib.getenv("SONA_FLUFFLE_SILENT");   // tests: no speech, no sound
 const MAX_PETS = 6;
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
-const NS = (0, eval)(["world.js", "fluffle.js", "sounds.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
+const NS = (0, eval)(["world.js", "fluffle.js", "town.js", "sounds.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
   "\n;({ VERSION, PEOPLE, KINDS, HELP_TEXT, newPet, fScreen, fAct, fDraw, fSummary, fWelcomeBack, SK })");
 
 // ---- Settings and players ---------------------------------------------------------------
@@ -111,7 +111,7 @@ function cairoPen(cr) {
   };
 }
 // On a game screen, Escape presses the way back (if there is one).
-const BACK_IDS = ["mquit", "home", "tripdone", "leave", "lessons", "dress", "out", "story", "shop", "house"];
+const BACK_IDS = ["ttown", "tleave", "mquit", "home", "tripdone", "leave", "lessons", "dress", "out", "story", "shop", "house"];
 
 // ---- The window --------------------------------------------------------------------------------
 class Win {
@@ -366,7 +366,7 @@ class Win {
     if (name === "Escape") {
       this.speaker.stop(); const id = this.pageId;
       if (id === "help") this.helpBack();
-      else if (id === "play" && this.screen) { const back = BACK_IDS.find(b => this.screen.buttons.some(x => x.id === b)); if (back && this.screen.id !== "home") this.choose(back); else this.homePage(); }
+      else if (id === "play" && this.screen) { const back = BACK_IDS.find(b => this.screen.buttons.some(x => x.id === b)) || (this.screen.id.slice(0, 2) === "t_" ? this.screen.buttons[this.screen.buttons.length - 1].id : null); if (back && this.screen.id !== "home") this.choose(back); else this.homePage(); }
       else if (id === "password" || id === "newprofile") this.signInPage();
       else if (id === "password2") this.accountPage();
       else if (id !== "signin" && id !== "home") this.homePage();

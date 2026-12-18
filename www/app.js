@@ -198,7 +198,7 @@ function confirmGoodbye(i) {
 }
 
 // ---- The game: every screen comes from fluffle.js -------------------------------------------------
-const BACK_IDS = ["mquit", "home", "tripdone", "leave", "lessons", "dress", "out", "story", "shop", "house"];
+const BACK_IDS = ["ttown", "tleave", "mquit", "home", "tripdone", "leave", "lessons", "dress", "out", "story", "shop", "house"];
 let curScreen = null, lastScreen = null;
 function playPage(resume, feedback) {
   const g = game(); if (!g) { homePage(); return; }
@@ -210,7 +210,7 @@ function playPage(resume, feedback) {
   const btns = sc.buttons.map((b, i) => btn((i < 9 ? (i + 1) + ". " : "") + b.label, () => choose(b.id), b.about, (i < 9 ? (i + 1) + ", " : "") + b.label));
   kids.push.apply(kids, btns);
   kids.push(el("div", { cls: "row" }, [btn("Repeat", () => speakScreen(sc, ""), "Key R"), btn("My family", () => homePage(), "Your Fluffles. The game is saved.")]));
-  const back = sc.id === "home" ? () => homePage() : () => { const b = BACK_IDS.find(x => sc.buttons.some(y => y.id === x)); if (b) choose(b); else homePage(); };
+  const back = sc.id === "home" ? () => homePage() : () => { const b = BACK_IDS.find(x => sc.buttons.some(y => y.id === x)) || (sc.id.slice(0, 2) === "t_" ? sc.buttons[sc.buttons.length - 1].id : null); if (b) choose(b); else homePage(); };
   page("play", sc.title, kids, btns[0], back);
   numbered = btns.slice(0, 9);
   if (S.pictures) {

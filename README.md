@@ -55,6 +55,25 @@ characters and places.
 - Explore 6 places in Bloomvale, or fly the Bloomvale Balloon to 10 real places
   in the world, with facts and souvenirs.
 
+## Meadow Town: collect and battle
+
+Meadow Town plays like voice pet games such as Gacha Pets, with original
+buddies and places:
+
+- The Hatchery: hatch Bloom Eggs into 25 Meadow Buddies, common, uncommon,
+  rare, legendary or mythic. A mythic is promised within 40 eggs.
+- Your Fluffle leads a team of up to 3 buddies. Battles play by themselves:
+  you hear the result, and can hear the whole battle move by move. Bloom beats
+  water, water beats sun, sun beats wind, and wind beats bloom.
+- The Endless Root Tunnels go down floor by floor, with a boss every 5 floors.
+- The Clover Arena has 10 rival trainers to beat, one match a day.
+- The Dewdrop Spa heals the team. Buddy Daycare grows buddies overnight.
+- Lily Pond Docks: listen for a tug and reel in fish, or the rare Goldfin Koi.
+- Grow vegetables on the farm and cook buddy treats. Give buddies treats,
+  elixirs and charms, and evolve six of them at level 10.
+- Eggs only come from playing: a free egg every day, the tunnels, the arena,
+  the daycare and fishing. Nothing costs real money.
+
 ## Mini games
 
 - Hide and seek: listen in stereo for where Pip giggles, left, middle or right.
@@ -70,7 +89,7 @@ learns, goes to church, learns to dress itself, helps, explores and grows up.
 
 ## Sound and music
 
-Every sound and the 11 upbeat original tunes are made by the game itself, in
+Every sound and the 14 upbeat original tunes are made by the game itself, in
 24-bit, 48,000 Hz stereo. The speech, sound and story reading come from Thunder
 Ridge Heroes and Sona Finance. People have their own voices: Grandma Bramble,
 Miss Hazel, Pastor Robin, Chef Bun, Pip the bee, Doctor Hoppins and Mayor Mole.
