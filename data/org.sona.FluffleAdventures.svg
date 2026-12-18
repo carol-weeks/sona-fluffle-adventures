@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Sona Fluffle Adventures icon. Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later. -->
+  <rect width="256" height="256" rx="48" fill="#9fd3ff"/>
+  <rect y="170" width="256" height="86" rx="0" fill="#6cc24a"/>
+  <rect y="210" width="256" height="46" rx="48" fill="#6cc24a"/>
+  <g fill="#ff7eb6"><circle cx="30" cy="196" r="8"/><circle cx="226" cy="200" r="8"/></g>
+  <g fill="#ffd21f"><circle cx="58" cy="226" r="7"/><circle cx="200" cy="230" r="7"/></g>
+  <g fill="#9b6bd6"><circle cx="20" cy="236" r="6"/><circle cx="238" cy="232" r="6"/></g>
+  <polygon points="92,92 52,26 120,72" fill="#f8f5ea"/><polygon points="164,92 204,26 136,72" fill="#f8f5ea"/>
+  <polygon points="94,84 70,46 112,74" fill="#ffe680"/><polygon points="162,84 186,46 144,74" fill="#ffe680"/>
+  <circle cx="114" cy="64" r="12" fill="#ffc81a"/><circle cx="128" cy="58" r="13" fill="#ffc81a"/><circle cx="142" cy="64" r="12" fill="#ffc81a"/>
+  <circle cx="128" cy="140" r="78" fill="#f8f5ea"/>
+  <ellipse cx="128" cy="170" rx="44" ry="36" fill="#ffee88"/>
+  <circle cx="100" cy="124" r="21" fill="#fff"/><circle cx="156" cy="124" r="21" fill="#fff"/>
+  <circle cx="100" cy="127" r="13" fill="#22303a"/><circle cx="156" cy="127" r="13" fill="#22303a"/>
+  <circle cx="105" cy="121" r="5" fill="#fff"/><circle cx="161" cy="121" r="5" fill="#fff"/>
+  <circle cx="76" cy="148" r="8" fill="#ff9aa6"/><circle cx="180" cy="148" r="8" fill="#ff9aa6"/>
+  <path d="M114 150 Q128 164 142 150" stroke="#22303a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="102" cy="216" rx="22" ry="11" fill="#ffee88"/><ellipse cx="154" cy="216" rx="22" ry="11" fill="#ffee88"/>
+</svg>

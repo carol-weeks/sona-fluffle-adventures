@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sona Fluffle Adventures
+Comment=Raise a fluffy pet in a world of wildflower meadows. For blind and sighted players.
+Exec=sona-fluffle-adventures
+Icon=org.sona.FluffleAdventures
+Terminal=false
+Categories=Game;Simulation;Education;
+Keywords=pet;virtual pet;fluffle;meadow;flowers;accessible;game;kids;
