@@ -5,7 +5,7 @@
 
 stdenv.mkDerivation {
   pname = "sona-fluffle-adventures";
-  version = "1.0.0";
+  version = "1.1.0";
   src = lib.cleanSource ./.;
   nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
   buildInputs = [ gjs gtk3 at-spi2-core gsettings-desktop-schemas gst_all_1.gstreamer gst_all_1.gst-plugins-base gst_all_1.gst-plugins-good ];
@@ -14,7 +14,7 @@ stdenv.mkDerivation {
     runHook preInstall
     d=$out/share/sona-fluffle-adventures
     mkdir -p $d/www $d/linux $out/bin
-    cp www/world.js www/fluffle.js www/sounds.js www/draw.js $d/www/
+    cp www/world.js www/fluffle.js www/town.js www/sounds.js www/draw.js $d/www/
     cp linux/main.js linux/makesounds.js linux/speak_helper.py linux/app_voices.py $d/linux/
     cat > $out/bin/sona-fluffle-adventures <<SH
     #!${stdenv.shell}

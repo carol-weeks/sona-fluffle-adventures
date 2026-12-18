@@ -70,7 +70,7 @@ D=$DATA/sona-fluffle-adventures-program
 say "Installing into $D."
 rm -rf "$D.new"
 mkdir -p "$D.new/www" "$D.new/linux" "$BIN" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
-cp "$SRC"/www/world.js "$SRC"/www/fluffle.js "$SRC"/www/sounds.js "$SRC"/www/draw.js "$D.new/www/"
+cp "$SRC"/www/world.js "$SRC"/www/fluffle.js "$SRC"/www/town.js "$SRC"/www/sounds.js "$SRC"/www/draw.js "$D.new/www/"
 cp "$SRC"/linux/main.js "$SRC"/linux/makesounds.js "$SRC"/linux/speak_helper.py "$SRC"/linux/app_voices.py "$D.new/linux/"
 cp "$SRC/LICENSE" "$D.new/"
 rm -rf "$D"; mv "$D.new" "$D"

@@ -8,7 +8,7 @@
 // in @pan (from -1 left to 1 right), like "giggle@-0.9".
 // Every screen is spoken and every choice is a button. Nothing is timed.
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 
 function makeRng(seed) { let a = (seed >>> 0) || 1; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function rnd(g) { if (!g._rng) g._rng = makeRng((g.seed + g.steps * 7919 + g.day * 104729) >>> 0); return g._rng(); }
@@ -184,6 +184,7 @@ function fScreen(g) {
   if (g.setup === "travel") return { id: "travelpick", title: "Travel or stay?", music: "title", who: "bramble", lines: [fill(g, "Should {name} travel the world, or stay in Bloomvale where {sub} lives?"), "Travelers can take trips to real places, like the tulip fields of the Netherlands and the cherry blossoms of Japan. Everyone can explore the meadows of Bloomvale. You can change this later."],
     buttons: [B("tr:yes", "Travel the world", "Trips to faraway places, plus Bloomvale"), B("tr:no", "Stay in Bloomvale", "Explore the meadows close to home")] };
 
+  if (g.scr && g.scr.slice(0, 2) === "t_") return tScreen(g);
   const n = need(g), hd = header(g);
   switch (g.scr) {
   case "home": {
@@ -247,7 +248,7 @@ function fScreen(g) {
     if (g.stage > 0) b.push(B("classes", "Classes and activities", "Dressing, healthy habits, manners, cooking, music, garden and safety"));
     if (g.stage === 3) b.push(B("work", g.job ? "Go to work: " + JOBS[g.job].name : "Find a job"));
     if (g.stage > 0) b.push(B("chores", "Chores for coins", g.choresToday + " of 3 done today"));
-    b.push(B("shop", "Bloomvale Market"), B("explore", "Explore Bloomvale"));
+    b.push(B("town", "Meadow Town: eggs, buddies and battles", "Hatch Meadow Buddies, the Root Tunnels, the arena, fishing and more"), B("shop", "Bloomvale Market"), B("explore", "Explore Bloomvale"));
     if (g.travel && g.stage > 0) b.push(B("travel", "Travel the world"));
     b.push(B("home", "Back home"));
     return { id: "out", title: "Where to go?", music: "meadow", who: "narrator", lines: [hd, busy || fill(g, "Where should {name} go? Going out takes part of the day. " + outfitText(g))], buttons: b };
@@ -372,6 +373,7 @@ function miniEnd(g) {
 }
 
 // ---- Actions ---------------------------------------------------------------------------------
+var TOWN_ACTS = ["town", "tgo", "ttown", "tfree", "thatch", "thatch5", "tsel", "tteamon", "tteamoff", "tfeed", "telixir", "tcharm", "tevolve", "tpat", "theal", "tday", "tbuy", "tplant", "tnone", "tharvest", "tcook", "tcast", "twait", "treel", "tlog", "tdive", "ttonic", "tdeeper", "tleave", "tarena"];
 function R(say, sounds) { return { say: say || "", sounds: sounds || [] }; }
 function fAct(g, id) {
   g.steps++; g._rng = null; g.lastSeen = Date.now();
@@ -381,6 +383,7 @@ function fAct(g, id) {
   if (a === "g") { g.gender = arg === "boy" ? "boy" : "girl"; g.setup = "kind"; return R(fill(g, "A " + g.gender + "! Hello, {name}!"), ["chirp"]); }
   if (a === "k") { g.kind = KINDS[arg] ? arg : "daisy"; g.setup = "age"; return R(fill(g, "{name} is a " + KINDS[g.kind].name + ", with " + KINDS[g.kind].about), ["sparkle"]); }
   if (a === "age") { begin(g, arg === "adult"); return R(arg === "adult" ? fill(g, "{name} is a grown-up Fluffle.") : fill(g, "{name} is a tiny baby Fluffle."), ["trill"]); }
+  if (TOWN_ACTS.indexOf(a) >= 0) return tAct(g, a, arg);
   if (a === "tr") { g.travel = arg === "yes"; g.setup = null; g.scr = "read"; g.chap = 0; g.page = 0; return R(g.travel ? "Adventures around the world await!" : "Bloomvale has so much to explore!", ["page"]); }
   switch (a) {
   case "home": g.scr = "home"; g.mini = null; return R("", []);
@@ -631,6 +634,7 @@ function goodnight(g) {
   g.full = clamp(g.full - 15); g.clean = clamp(g.clean - 5);
   lines.push(fill(g, "Zzz. {name} sleeps all night" + (g.furn.indexOf("lamp") >= 0 ? " under the glow of the star night light" : "") + ". " + talk(g, "goodnight")));
   lines.push(good ? fill(g, "Yesterday was a good day. {name} felt loved and cared for.") : fill(g, "Yesterday was a hard day for {name}. Try to keep {obj} fed, clean and happy."));
+  tNight(g, lines);
   const grew = tryGrow(g);
   if (grew) lines.push(grew);
   lines.push("Good morning! It's " + weekday(g) + ", day " + g.day + ", in " + season(g)[0] + ". The weather is " + WEATHER[g.weather].say + ".");
@@ -650,7 +654,7 @@ function fWelcomeBack(g) {
 }
 function fSummary(g) {
   if (g.setup) return g.name + ", a new Fluffle just arriving.";
-  return g.name + ", a " + stageName(g) + " " + KINDS[g.kind].name + ", day " + g.day + ", feeling " + moodWord(g) + ". " + g.petals + " of 7 petals.";
+  return g.name + ", a " + stageName(g) + " " + KINDS[g.kind].name + ", day " + g.day + ", feeling " + moodWord(g) + ". " + g.petals + " of 7 petals." + tSummary(g);
 }
 
 var HELP_TEXT = `HOW TO PLAY SONA FLUFFLE ADVENTURES
@@ -668,6 +672,9 @@ Teach words: Fluffles speak Fluffle speak and slowly learn English words from yo
 
 DRESS, WORK, SHOP AND TRAVEL
 The wardrobe holds your Fluffle's clothes. Dress for the weather: a raincoat for rain, a warm coat for snow, a sun hat when it's hot. Grown-ups can get a job and earn coins. Younger Fluffles earn coins with chores. Spend coins on food, clothes, and furniture for your house. Explore Bloomvale, or choose to travel the world in the Bloomvale Balloon.
+
+MEADOW TOWN
+Go out to Meadow Town to collect Meadow Buddies. Hatch Bloom Eggs at the Hatchery: buddies are common, uncommon, rare, legendary or mythic, and a mythic is promised within 40 eggs. There are 25 buddies to find. Your Fluffle leads a team of up to 3 buddies in battles that play by themselves; you hear the result, and can hear the whole battle. Bloom beats water, water beats sun, sun beats wind, and wind beats bloom. Dive floor by floor into the Endless Root Tunnels, with a boss every 5 floors. Climb the ranks of the Clover Arena. Heal at the Dewdrop Spa. Leave buddies at the daycare to grow overnight. Fish at Lily Pond Docks, grow vegetables on the farm, and cook buddy treats. Feed treats, elixirs and charms to buddies, and evolve six of them at level 10. Eggs come from playing: one free egg every day, the tunnels, the arena, the daycare and fishing. Nothing costs real money.
 
 MINI GAMES
 Hide and seek uses stereo sound: listen for where Pip giggles. Echo song: sing back 3 notes. Catch butterflies: is the flutter high or low? Count the chimes. Play ball.

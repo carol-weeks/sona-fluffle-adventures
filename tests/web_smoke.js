@@ -42,12 +42,17 @@ app.whenReady().then(async () => {
       go("Play with Bella"); ok(curScreen.id === "home", "continued");
       go("My family"); go("Adopt another Fluffle"); document.querySelector("#pn").value = "Rocky"; go("Next"); press("2"); press("3"); press("2"); press("2");
       ok(game().name === "Rocky" && game().stage === 3 && game().travel === false, "second Fluffle, grown-up, stays home");
+      for (let k = 0; k < 10 && curScreen.id === "read"; k++) press("1");
+      num("out"); num("town"); ok(curScreen.id === "t_town" && game().town.eggs === 3, "Meadow Town with 3 starter eggs");
+      num("tgo:t_hatch"); num("thatch"); num("thatch"); num("thatch"); ok(game().town.buddies.length >= 1 && said.some(t => /Crack! Out hatches/.test(t)), "eggs hatched");
+      press("Escape"); ok(curScreen.id === "t_town", "escape back to town"); num("tgo:t_buddies"); ok(curScreen.id === "t_buddies", "buddy list");
+      press("Escape"); num("tgo:t_dun"); num("tdive"); num("tdeeper"); ok(curScreen.id === "t_fight", "a tunnel battle"); ok(document.querySelector("#scene").width > 0, "town picture");
       go("My family"); ok(document.body.textContent.includes("Bella, Rocky"), "two Fluffles");
       go("Settings"); const sp = document.querySelector("#s_pictures"); sp.checked = false; sp.dispatchEvent(new Event("change")); go("Back");
       ok(saved().users.Sam.settings.pictures === false, "setting saved");
       go("Help"); ok(document.body.textContent.includes("GROWING UP"), "help"); go("Back");
       go("Sign out"); go("Sam"); document.querySelector("#main input").value = "nope"; go("Sign in"); await tick(200); ok(document.title.startsWith("Password"), "wrong password refused");
-      return "OK: adopted two Fluffles with number keys, story read, fed, played, saved and continued, " + said.length + " messages spoken";
+      return "OK: Meadow Town eggs hatched and a tunnel battle fought, adopted two Fluffles with number keys, story read, fed, played, saved and continued, " + said.length + " messages spoken";
     })()`);
   } catch (e) { out = "FAIL " + e.message; }
   console.log(out);

@@ -6,8 +6,8 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const W = path.join(__dirname, "..", "www");
 const ctx = { Date: Date }; vm.createContext(ctx);
-vm.runInContext(["world.js", "fluffle.js", "sounds.js", "draw.js"].map(f => fs.readFileSync(path.join(W, f), "utf8")).join("\n;\n") +
-  "\n;this.A={STORY,LESSONS,KIND_IDS,WORDS,newPet,fScreen,fAct,fDraw,fSummary,fWelcomeBack,lessonById,SK,HELP_TEXT};", ctx);
+vm.runInContext(["world.js", "fluffle.js", "town.js", "sounds.js", "draw.js"].map(f => fs.readFileSync(path.join(W, f), "utf8")).join("\n;\n") +
+  "\n;this.A={tInit,PITY,BUDDIES,RIVALS,STORY,LESSONS,KIND_IDS,WORDS,newPet,fScreen,fAct,fDraw,fSummary,fWelcomeBack,lessonById,SK,HELP_TEXT};", ctx);
 const A = ctx.A; let fails = 0;
 const bad = m => { fails++; if (fails < 40) console.log("FAIL " + m); };
 const pen = { rect() {}, circle() {}, ring() {}, line() {}, poly(pts) { if (pts.some(p => isNaN(p[0]) || isNaN(p[1]))) bad("NaN in a picture"); }, text(s) { if (/undefined|NaN/.test(String(s))) bad("drawn " + s); } };
@@ -37,7 +37,7 @@ const has = (g, id) => ids(g).indexOf(id) >= 0;
 // Find the way home from any screen.
 function home(g) {
   for (let k = 0; k < 8 && A.fScreen(g).id !== "home"; k++) {
-    const b = ids(g), next = ["home", "tripdone", "leave", "mquit", "lessons", "out", "story"].find(x => b.indexOf(x) >= 0);
+    const b = ids(g), next = ["home", "tripdone", "leave", "mquit", "tleave", "ttown", "lessons", "out", "story"].find(x => b.indexOf(x) >= 0);
     if (!next) { bad("lost on " + A.fScreen(g).id); return; }
     press(g, next);
   }
@@ -88,7 +88,7 @@ function careful(adult, kind, seed) {
     home(g); press(g, "play"); press(g, "mg:count"); while (A.fScreen(g).id === "mini") press(g, "m:" + g.mini.ans);
     home(g); press(g, "feed"); for (const f of ["eat:pie", "eat:soup", "eat:salad", "eat:mash", "eat:apple", "eat:milk"]) { if (g.full >= 85) break; if (has(g, f)) press(g, f); }
     home(g); press(g, "clean"); press(g, "bath"); home(g);
-    press(g, "bed"); if (has(g, "nap")) { home(g); while (g.slot < 2) { press(g, "play"); press(g, "mg:ball"); while (A.fScreen(g).id === "mini") press(g, "m:high"); home(g); } press(g, "bed"); }
+    press(g, "bed"); for (let k = 0; k < 4 && has(g, "nap"); k++) { press(g, "nap"); home(g); press(g, "bed"); }
     press(g, "bteeth"); press(g, "bstory"); press(g, "bpray"); press(g, "sleep"); home(g);
   }
   return g;
@@ -112,6 +112,44 @@ for (let s = 0; s < 30; s++) {
   if (/undefined|NaN/.test(A.fSummary(g))) bad("summary");
 }
 console.log("Random player: " + presses + " presses on 30 Fluffles.");
+// Meadow Town: a town player.
+{
+  const g = A.newPet("Tess", 4242);
+  press(g, "g:boy"); press(g, "k:poppy"); press(g, "age:adult"); press(g, "tr:no");
+  while (A.fScreen(g).id === "read") press(g, has(g, "next") ? "next" : "chapdone");
+  delete g.town;  // a save from before Meadow Town
+  let mythic = false, best = 0, rank = 0, fish = 0, evolved = false, treats = 0;
+  for (let day = 0; day < 40; day++) {
+    home(g); if (g.full < 60) { press(g, "feed"); press(g, "eat:pie"); press(g, "eat:soup"); home(g); }
+    press(g, "clean"); press(g, "bath"); home(g); press(g, "cuddle");
+    press(g, "out"); press(g, "town");
+    const T = A.tInit(g);
+    press(g, "tgo:t_hatch"); if (has(g, "tfree")) press(g, "tfree");
+    for (let k = 0; k < 60 && T.eggs > 0 && has(g, "thatch"); k++) press(g, T.eggs >= 5 ? "thatch5" : "thatch");
+    if (T.buddies.some(b => A.BUDDIES.find(x => x[0] === b.sp)[3] === 4)) mythic = true;
+    press(g, "ttown"); press(g, "tgo:t_spa"); press(g, "theal"); press(g, "ttown");
+    // The farm, fishing and cooking.
+    press(g, "tgo:t_farm"); for (const id of ids(g).filter(i => /^t(plant|harvest):/.test(i))) press(g, id); press(g, "tcook"); press(g, "ttown");
+    press(g, "tgo:t_docks"); for (let c = 0; c < 5 && has(g, "tcast"); c++) { press(g, "tcast"); for (let w = 0; w < 30 && !T.fish.bite; w++) press(g, "twait"); const before = T.items.fish + T.buddies.length + T.eggs; press(g, "treel"); if (T.items.fish + T.buddies.length + T.eggs >= before) fish++; } press(g, "ttown");
+    // Feed treats, give elixirs and charms, and evolve.
+    for (const b of T.buddies.slice()) { press(g, "tgo:t_buddies"); press(g, "tsel:" + b.id); for (let k = 0; k < 50 && has(g, "tfeed"); k++) { press(g, "tfeed"); treats++; } if (has(g, "telixir")) press(g, "telixir"); if (has(g, "tcharm")) press(g, "tcharm"); if (has(g, "tevolve") && b.lvl >= 10 && g.coins >= 20) { press(g, "tevolve"); if (b.evo) evolved = true; } press(g, "tgo:t_buddies"); press(g, "ttown"); }
+    // Daycare: keep the lowest buddy there.
+    if (T.buddies.length > 4 && !T.daycare.length) { press(g, "tgo:t_daycare"); const low = T.buddies.filter(b => T.team.indexOf(b.id) < 0)[0]; if (low) press(g, "tday:" + low.id); press(g, "ttown"); }
+    // The tunnels, then the arena.
+    if (g.slot < 3 && g.energy > 20) { press(g, "tgo:t_dun"); press(g, "tdive"); if (A.fScreen(g).id === "t_dun2") { for (let f = 0; f < 80; f++) { if (!has(g, "tdeeper")) break; const hurt = A.fScreen(g).lines[1]; void hurt; press(g, "tdeeper"); if (A.fScreen(g).id === "t_fight") { press(g, "tlog"); press(g, ids(g)[0]); } if (A.fScreen(g).id !== "t_dun2") break; if (T.items.tonic && has(g, "ttonic")) press(g, "ttonic"); } if (A.fScreen(g).id === "t_dun2") press(g, "tleave"); } best = Math.max(best, T.best); home(g); press(g, "out"); press(g, "town"); }
+    press(g, "tgo:t_spa"); press(g, "theal"); press(g, "ttown");
+    press(g, "tgo:t_shop"); if (g.coins > 40) press(g, "tbuy:tonic"); press(g, "ttown");
+    if (g.slot < 3 && g.energy > 15) { press(g, "tgo:t_arena"); if (has(g, "tarena")) { press(g, "tarena"); press(g, ids(g).find(i => /^tgo:/.test(i))); } rank = T.rank; }
+    home(g); press(g, "bed"); for (let k = 0; k < 4 && has(g, "nap"); k++) { press(g, "nap"); home(g); press(g, "bed"); }
+    press(g, "sleep"); home(g);
+  }
+  const T = A.tInit(g);
+  console.log("Meadow Town: " + T.hatched + " eggs hatched, " + T.buddies.length + " of " + A.BUDDIES.length + " buddies, tunnels floor " + best + ", arena rank " + rank + ", " + fish + " good catches, " + treats + " treats fed, evolved " + evolved + ", Fluffle level " + T.lvl);
+  if (T.hatched < 40) bad("too few eggs: " + T.hatched); if (!mythic) bad("no mythic after " + T.hatched + " eggs (promise is " + A.PITY + ")");
+  if (best < 5) bad("never beat a tunnel boss"); if (rank < 3) bad("arena rank only " + rank); if (!evolved) bad("never evolved"); if (fish < 5) bad("fishing");
+}
+// The promise: a mythic within 40 eggs, every time.
+for (let s = 0; s < 20; s++) { const g = A.newPet("P", 9000 + s); g.setup = null; g.kind = "daisy"; const T = A.tInit(g); T.eggs = 40; let got = false; for (let i = 0; i < 40; i++) { A.fAct(g, "thatch"); if (T.pity === 0) got = true; } if (!got) bad("no mythic in 40 eggs"); }
 // Sounds: every one is made, and the files are 24-bit 48 kHz stereo.
 for (const name of A.SK.SOUND_NAMES) { const b = A.SK.makeSound(name); if (b.l.some(isNaN) || b.r.some(isNaN)) bad("sound " + name); }
 for (const name of A.SK.MUSIC_NAMES) { const b = A.SK.makeMusic(name); if (b.l.length < 48000 * 5) bad("short tune " + name); }
